@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { useInfiniteScroll } from '@vueuse/core'
-import { computed } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 
 import { isSearchableQuery } from '@/api/pokeapi'
 import { PAGE_SIZE, usePokemonList } from '@/composables/usePokemonList'
+import type { Pokemon } from '@/types/pokemon'
 import PokemonCard from './PokemonCard.vue'
+import PokemonDetailsModal from './PokemonDetailsModal.vue'
 import PokemonErrorCard from './PokemonErrorCard.vue'
 
 /** Search text as typed, trimmed; empty shows all Pokémon. */
@@ -30,6 +32,15 @@ const {
   retry,
   retryCard,
 } = usePokemonList(PAGE_SIZE, () => query)
+
+/** The card whose details are open; kept after closing so the window can animate out. */
+const selected = shallowRef<{ url: string; pokemon: Pokemon } | null>(null)
+const isDetailsOpen = ref(false)
+
+function openDetails(url: string, pokemon: Pokemon): void {
+  selected.value = { url, pokemon }
+  isDetailsOpen.value = true
+}
 
 useInfiniteScroll(window, loadMore, {
   distance: 400,
@@ -63,7 +74,11 @@ useInfiniteScroll(window, loadMore, {
       class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
     >
       <li v-for="card in cards" :key="card.name">
-        <PokemonCard v-if="card.status === 'loaded'" :pokemon="card.pokemon" />
+        <PokemonCard
+          v-if="card.status === 'loaded'"
+          :pokemon="card.pokemon"
+          @open="openDetails(card.url, card.pokemon)"
+        />
         <PokemonErrorCard
           v-else
           :name="card.name"
@@ -107,5 +122,12 @@ useInfiniteScroll(window, loadMore, {
       </template>
       <template v-else>You have seen all {{ total ?? cards.length }} Pokémon.</template>
     </p>
+
+    <PokemonDetailsModal
+      v-if="selected"
+      v-model:open="isDetailsOpen"
+      :url="selected.url"
+      :pokemon="selected.pokemon"
+    />
   </section>
 </template>

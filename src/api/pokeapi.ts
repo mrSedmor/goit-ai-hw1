@@ -14,7 +14,7 @@ export const API_BASE = 'https://pokeapi.co/api/v2'
 /** A request that gets no full answer in this time fails, so the user can retry it. */
 export const REQUEST_TIMEOUT_MS = 10_000
 
-async function getJson<T>(url: string): Promise<T> {
+export async function getJson<T>(url: string): Promise<T> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
   try {
@@ -51,29 +51,35 @@ export function getTypeIconUrl(type: ApiType): string | null {
   return type.sprites?.['generation-ix']?.['scarlet-violet']?.symbol_icon ?? null
 }
 
-const typeIconCache = new Map<string, Promise<string | null>>()
+const typeCache = new Map<string, Promise<ApiType>>()
 
 /**
- * Loads the symbol icon of a type once per session. A failed request gives `null`
- * and is not cached, so the next card with this type tries again.
+ * Loads a type once per session: its icon and damage relations.
+ * A failed request is not cached, so the next caller tries again.
  */
-export function fetchTypeIcon(typeName: string): Promise<string | null> {
-  let cached = typeIconCache.get(typeName)
+export function fetchType(typeName: string): Promise<ApiType> {
+  let cached = typeCache.get(typeName)
   if (!cached) {
-    cached = getJson<ApiType>(`${API_BASE}/type/${typeName}`)
-      .then(getTypeIconUrl)
-      .catch(() => {
-        typeIconCache.delete(typeName)
-        return null
-      })
-    typeIconCache.set(typeName, cached)
+    const request = getJson<ApiType>(`${API_BASE}/type/${typeName}`).catch((err: unknown) => {
+      if (typeCache.get(typeName) === request) typeCache.delete(typeName)
+      throw err
+    })
+    cached = request
+    typeCache.set(typeName, cached)
   }
   return cached
 }
 
-/** Test helper: forget cached type icons. */
+/** The symbol icon of a type; a failed request gives `null`. */
+export function fetchTypeIcon(typeName: string): Promise<string | null> {
+  return fetchType(typeName)
+    .then(getTypeIconUrl)
+    .catch(() => null)
+}
+
+/** Test helper: forget cached types and their icons. */
 export function clearTypeIconCache(): void {
-  typeIconCache.clear()
+  typeCache.clear()
 }
 
 export function mapPokemon(raw: ApiPokemon, types: PokemonType[]): Pokemon {

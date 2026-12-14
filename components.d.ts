@@ -11,11 +11,19 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    PokemonAbilities: typeof import('./src/components/details/PokemonAbilities.vue')['default']
     PokemonCard: typeof import('./src/components/PokemonCard.vue')['default']
+    PokemonDetailsModal: typeof import('./src/components/PokemonDetailsModal.vue')['default']
+    PokemonEncounters: typeof import('./src/components/details/PokemonEncounters.vue')['default']
     PokemonErrorCard: typeof import('./src/components/PokemonErrorCard.vue')['default']
+    PokemonEvolution: typeof import('./src/components/details/PokemonEvolution.vue')['default']
+    PokemonForms: typeof import('./src/components/details/PokemonForms.vue')['default']
     PokemonGallery: typeof import('./src/components/PokemonGallery.vue')['default']
+    PokemonLinkTile: typeof import('./src/components/details/PokemonLinkTile.vue')['default']
     PokemonSearch: typeof import('./src/components/PokemonSearch.vue')['default']
+    PokemonStats: typeof import('./src/components/details/PokemonStats.vue')['default']
     PokemonTypeIcon: typeof import('./src/components/PokemonTypeIcon.vue')['default']
+    PokemonTypeMatchups: typeof import('./src/components/details/PokemonTypeMatchups.vue')['default']
     UAlert: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Alert.vue')['default']
     UApp: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/App.vue')['default']
     UBadge: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Badge.vue')['default']
@@ -26,6 +34,8 @@ declare module 'vue' {
     UEmpty: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Empty.vue')['default']
     UIcon: typeof import('./node_modules/@nuxt/ui/dist/runtime/vue/components/Icon.vue')['default']
     UInput: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Input.vue')['default']
+    UModal: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Modal.vue')['default']
+    UProgress: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Progress.vue')['default']
     USkeleton: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Skeleton.vue')['default']
     UTooltip: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Tooltip.vue')['default']
   }

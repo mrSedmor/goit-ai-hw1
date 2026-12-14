@@ -6,6 +6,8 @@ import PokemonTypeIcon from './PokemonTypeIcon.vue'
 
 defineProps<{ pokemon: Pokemon }>()
 
+const emit = defineEmits<{ open: [] }>()
+
 const imageFailed = ref(false)
 const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 </script>
@@ -13,8 +15,15 @@ const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 <template>
   <UCard
     as="article"
-    class="h-full transition-shadow hover:shadow-lg"
+    role="button"
+    tabindex="0"
+    aria-haspopup="dialog"
+    :aria-label="`Show details for ${pokemon.name}`"
+    class="h-full cursor-pointer transition-shadow hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     :ui="{ body: 'flex flex-col items-center gap-3 p-4 sm:p-4' }"
+    @click="emit('open')"
+    @keydown.enter.self.prevent="emit('open')"
+    @keydown.space.self.prevent="emit('open')"
   >
     <div class="flex aspect-square w-full items-center justify-center rounded-lg bg-elevated">
       <img
@@ -39,7 +48,7 @@ const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 
     <ul class="flex w-full flex-wrap items-center gap-2" aria-label="Types">
       <li v-for="type in pokemon.types" :key="type.name">
-        <PokemonTypeIcon :type="type" />
+        <PokemonTypeIcon :type="type" :focusable="false" />
       </li>
     </ul>
 

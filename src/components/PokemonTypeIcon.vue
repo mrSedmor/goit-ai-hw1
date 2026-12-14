@@ -4,7 +4,11 @@ import { ref } from 'vue'
 import type { PokemonType } from '@/types/pokemon'
 import { getTypeClass } from '@/utils/typeColors'
 
-defineProps<{ type: PokemonType }>()
+const { focusable = true } = defineProps<{
+  type: PokemonType
+  /** False inside a focusable card: the icon is no Tab stop of its own. */
+  focusable?: boolean
+}>()
 
 /** True when the icon file did not load; the text badge is shown instead. */
 const iconFailed = ref(false)
@@ -16,7 +20,7 @@ const iconFailed = ref(false)
       :src="type.iconUrl"
       :alt="type.name"
       :aria-label="type.name"
-      tabindex="0"
+      :tabindex="focusable ? 0 : undefined"
       class="size-7 rounded-md focus-visible:outline-2 focus-visible:outline-primary"
       width="28"
       height="28"
