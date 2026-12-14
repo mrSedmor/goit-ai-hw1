@@ -1,9 +1,21 @@
 <script setup lang="ts">
 import { useInfiniteScroll } from '@vueuse/core'
+import { computed } from 'vue'
 
+import { isSearchableQuery } from '@/api/pokeapi'
 import { PAGE_SIZE, usePokemonList } from '@/composables/usePokemonList'
 import PokemonCard from './PokemonCard.vue'
 import PokemonErrorCard from './PokemonErrorCard.vue'
+
+/** Search text as typed, trimmed; empty shows all Pokémon. */
+const { query = '' } = defineProps<{ query?: string }>()
+
+const emptyDescription = computed(() => {
+  if (!query) return 'The Pokédex is empty right now.'
+  if (!isSearchableQuery(query))
+    return 'Search by the English name in Latin letters, e.g. “pikachu”.'
+  return `No Pokémon match “${query}”.`
+})
 
 const {
   cards,
@@ -17,11 +29,12 @@ const {
   loadMore,
   retry,
   retryCard,
-} = usePokemonList()
+} = usePokemonList(PAGE_SIZE, () => query)
 
 useInfiniteScroll(window, loadMore, {
   distance: 400,
-  canLoadMore: () => canLoadMore.value,
+  // While a page loads, wait: when it ends, this check runs again and fills the screen.
+  canLoadMore: () => canLoadMore.value && !isLoading.value,
 })
 </script>
 
@@ -85,11 +98,14 @@ useInfiniteScroll(window, loadMore, {
       v-if="isEmpty"
       icon="i-lucide-search-x"
       title="No Pokémon found"
-      description="The Pokédex is empty right now."
+      :description="emptyDescription"
     />
 
     <p v-if="!hasMore && cards.length" class="py-8 text-center text-sm text-muted">
-      You have seen all {{ total ?? cards.length }} Pokémon.
+      <template v-if="query">
+        Found {{ total ?? cards.length }} Pokémon matching “{{ query }}”.
+      </template>
+      <template v-else>You have seen all {{ total ?? cards.length }} Pokémon.</template>
     </p>
   </section>
 </template>

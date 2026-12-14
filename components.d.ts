@@ -14,6 +14,7 @@ declare module 'vue' {
     PokemonCard: typeof import('./src/components/PokemonCard.vue')['default']
     PokemonErrorCard: typeof import('./src/components/PokemonErrorCard.vue')['default']
     PokemonGallery: typeof import('./src/components/PokemonGallery.vue')['default']
+    PokemonSearch: typeof import('./src/components/PokemonSearch.vue')['default']
     PokemonTypeIcon: typeof import('./src/components/PokemonTypeIcon.vue')['default']
     UAlert: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Alert.vue')['default']
     UApp: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/App.vue')['default']
@@ -22,6 +23,7 @@ declare module 'vue' {
     UCard: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Card.vue')['default']
     UEmpty: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Empty.vue')['default']
     UIcon: typeof import('./node_modules/@nuxt/ui/dist/runtime/vue/components/Icon.vue')['default']
+    UInput: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Input.vue')['default']
     USkeleton: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Skeleton.vue')['default']
     UTooltip: typeof import('./node_modules/@nuxt/ui/dist/runtime/components/Tooltip.vue')['default']
   }

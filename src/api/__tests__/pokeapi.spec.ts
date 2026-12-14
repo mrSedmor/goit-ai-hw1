@@ -1,16 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  ALL_POKEMON_LIMIT,
   API_BASE,
   REQUEST_TIMEOUT_MS,
+  clearPokemonNamesCache,
   clearTypeIconCache,
   decimetresToMetres,
   fetchPokemon,
   fetchPokemonPage,
+  fetchPokemonSearchPage,
   fetchTypeIcon,
   getTypeIconUrl,
   hectogramsToKilograms,
+  isSearchableQuery,
   mapPokemon,
+  normalizeQuery,
 } from '@/api/pokeapi'
 import type { ApiPokemon } from '@/types/pokemon'
 
@@ -197,6 +202,128 @@ describe('fetchPokemonPage', () => {
       vi.fn<typeof fetch>(async () => jsonResponse({}, 503)),
     )
     await expect(fetchPokemonPage(0, 24)).rejects.toThrow('PokeAPI request failed: 503')
+  })
+})
+
+describe('normalizeQuery', () => {
+  it('trims, lowers the case and joins words with -', () => {
+    expect(normalizeQuery('  PIKA ')).toBe('pika')
+    expect(normalizeQuery('Mr  Mime')).toBe('mr-mime')
+  })
+
+  it('drops punctuation, as PokeAPI names have none', () => {
+    expect(normalizeQuery('Mr. Mime')).toBe('mr-mime')
+    expect(normalizeQuery('Mime Jr.')).toBe('mime-jr')
+    expect(normalizeQuery("Farfetch'd")).toBe('farfetchd')
+    expect(normalizeQuery('Sirfetch’d')).toBe('sirfetchd')
+  })
+
+  it('drops accents', () => {
+    expect(normalizeQuery('Flabébé')).toBe('flabebe')
+  })
+
+  it('tells a query with nothing searchable from one with Latin letters or digits', () => {
+    expect(isSearchableQuery('Пікачу')).toBe(false)
+    expect(isSearchableQuery('!!!')).toBe(false)
+    expect(isSearchableQuery('Mr. Mime')).toBe(true)
+    expect(isSearchableQuery('25')).toBe(true)
+  })
+
+  it('keeps the - of names that have one', () => {
+    expect(normalizeQuery('Ho-Oh')).toBe('ho-oh')
+    expect(normalizeQuery('Porygon-Z')).toBe('porygon-z')
+  })
+})
+
+describe('fetchPokemonSearchPage', () => {
+  const allNames = ['pikachu', 'raichu', 'bulbasaur', 'pichu'].map((name, index) => ({
+    name,
+    url: `${API_BASE}/pokemon/${index + 1}/`,
+  }))
+
+  function stubApi(): ReturnType<typeof vi.fn<typeof fetch>> {
+    const fetchMock = vi.fn<typeof fetch>(async (input) => {
+      const url = String(input)
+      if (url === `${API_BASE}/pokemon?limit=${ALL_POKEMON_LIMIT}`) {
+        return jsonResponse({ count: allNames.length, next: null, results: allNames })
+      }
+      const entry = allNames.find((e) => e.url === url)
+      if (entry) return jsonResponse({ ...rawPikachu, name: entry.name, types: [] })
+      throw new Error(`Unexpected URL ${url}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    return fetchMock
+  }
+
+  beforeEach(() => clearPokemonNamesCache())
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('finds names that contain the query, case ignored', async () => {
+    stubApi()
+    const page = await fetchPokemonSearchPage('CHU', 0, 24)
+    expect(page.cards.map((c) => c.name)).toEqual(['pikachu', 'raichu', 'pichu'])
+    expect(page.cards.every((c) => c.status === 'loaded')).toBe(true)
+    expect(page.total).toBe(3)
+    expect(page.hasMore).toBe(false)
+  })
+
+  it('finds a name typed with punctuation', async () => {
+    stubApi()
+    const page = await fetchPokemonSearchPage("Pika'chu.", 0, 24)
+    expect(page.cards.map((c) => c.name)).toEqual(['pikachu'])
+  })
+
+  it('returns the matches page by page', async () => {
+    stubApi()
+    const first = await fetchPokemonSearchPage('chu', 0, 2)
+    expect(first.cards.map((c) => c.name)).toEqual(['pikachu', 'raichu'])
+    expect(first.hasMore).toBe(true)
+
+    const second = await fetchPokemonSearchPage('chu', 2, 2)
+    expect(second.cards.map((c) => c.name)).toEqual(['pichu'])
+    expect(second.hasMore).toBe(false)
+  })
+
+  it('returns an empty page when nothing matches', async () => {
+    stubApi()
+    await expect(fetchPokemonSearchPage('zzzz', 0, 24)).resolves.toEqual({
+      cards: [],
+      total: 0,
+      hasMore: false,
+    })
+  })
+
+  it('finds nothing, without requests, for a query with nothing searchable', async () => {
+    const fetchMock = stubApi()
+    for (const query of ['Пікачу', 'ピカチュウ', '!!!']) {
+      await expect(fetchPokemonSearchPage(query, 0, 24)).resolves.toEqual({
+        cards: [],
+        total: 0,
+        hasMore: false,
+      })
+    }
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('requests the list of names only once', async () => {
+    const fetchMock = stubApi()
+    await fetchPokemonSearchPage('zzzz', 0, 24)
+    await fetchPokemonSearchPage('yyyy', 0, 24)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('requests the list of names again after a failed request', async () => {
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({}, 503))
+      .mockResolvedValueOnce(jsonResponse({ count: 0, next: null, results: [] }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await expect(fetchPokemonSearchPage('pika', 0, 24)).rejects.toThrow(
+      'PokeAPI request failed: 503',
+    )
+    await expect(fetchPokemonSearchPage('pika', 0, 24)).resolves.toMatchObject({ total: 0 })
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })
 
