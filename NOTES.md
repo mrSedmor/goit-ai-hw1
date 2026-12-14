@@ -1,5 +1,7 @@
 # Notes
 
+Сайт на GitHub Pages: https://mrsedmor.github.io/goit-ai-hw1/
+
 ## Feature 1
 
 ### Prompt
