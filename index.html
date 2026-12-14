@@ -5,6 +5,19 @@
     <link rel="icon" type="image/png" href="/favicon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pokédex</title>
+    <script>
+      // Apply the saved theme before the first paint, so a dark page does not flash light.
+      // Same key and rules as useDark() from @vueuse/core, which Nuxt UI uses after load.
+      try {
+        const saved = localStorage.getItem('vueuse-color-scheme')
+        const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (saved === 'dark' || ((!saved || saved === 'auto') && systemDark)) {
+          document.documentElement.classList.add('dark')
+        }
+      } catch {
+        // No localStorage (e.g. blocked storage): the app picks the theme after load.
+      }
+    </script>
   </head>
   <body>
     <div id="app" class="isolate"></div>

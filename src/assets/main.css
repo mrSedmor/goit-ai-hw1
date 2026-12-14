@@ -1,2 +1,23 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
+
+/*
+ * Dark theme: a dark grey with a blue tint. Nuxt UI builds its dark tokens
+ * (background, text, borders) from the neutral palette, so the dark theme
+ * uses slate instead of zinc. The light theme keeps zinc.
+ */
+.dark {
+  color-scheme: dark;
+
+  --ui-color-neutral-50: --theme(--color-slate-50);
+  --ui-color-neutral-100: --theme(--color-slate-100);
+  --ui-color-neutral-200: --theme(--color-slate-200);
+  --ui-color-neutral-300: --theme(--color-slate-300);
+  --ui-color-neutral-400: --theme(--color-slate-400);
+  --ui-color-neutral-500: --theme(--color-slate-500);
+  --ui-color-neutral-600: --theme(--color-slate-600);
+  --ui-color-neutral-700: --theme(--color-slate-700);
+  --ui-color-neutral-800: --theme(--color-slate-800);
+  --ui-color-neutral-900: --theme(--color-slate-900);
+  --ui-color-neutral-950: --theme(--color-slate-950);
+}

@@ -10,7 +10,8 @@ export default defineConfig({
   plugins: [
     vue(),
     ui({
-      colorMode: false,
+      // Light and dark themes; the choice is saved in localStorage ('vueuse-color-scheme').
+      colorMode: true,
       router: false,
       // Bundle every icon used in the code, so no requests go to api.iconify.design.
       icon: { clientBundle: { scan: true } },
