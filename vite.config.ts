@@ -7,6 +7,8 @@ import ui from '@nuxt/ui/vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Public path of the app. Set BASE_PATH for a subfolder deploy (GitHub Pages: '/goit-ai-hw1/').
+  base: process.env.BASE_PATH || '/',
   plugins: [
     vue(),
     ui({
